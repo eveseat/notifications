@@ -23,7 +23,7 @@
 namespace Seat\Notifications\Notifications\Seat\Mail;
 
 use Illuminate\Notifications\Messages\MailMessage;
-use Seat\Notifications\Notifications\AbstractNotification;
+use Seat\Notifications\Notifications\AbstractMailNotification;
 use Seat\Web\Models\Squads\SquadApplication;
 
 /**
@@ -31,7 +31,7 @@ use Seat\Web\Models\Squads\SquadApplication;
  *
  * @package Seat\Notifications\Notifications\Seat
  */
-class SquadApplicationNotification extends AbstractNotification
+class SquadApplicationNotification extends AbstractMailNotification
 {
     /**
      * @var \Seat\Web\Models\Squads\SquadApplication
@@ -62,9 +62,9 @@ class SquadApplicationNotification extends AbstractNotification
             ->line('A squad has a new applicant on SeAT!')
             ->line(
                 'The application was made by ' . $this->application->user->name . ' to the ' .
-                'squad ' . $this->application->squad->name . '. They left the following message:\n' .
-                $this->application->message
+                'squad ' . $this->application->squad->name . '. They left the following message:'
             )
+            ->line($this->application->message)
             ->action('Check it out on SeAT', $this->application->squad->link);
     }
 }
