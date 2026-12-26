@@ -106,14 +106,17 @@ trait NotificationTools
      * Build a link to zKillboard using Slack message formatting.
      *
      * @param  string  $type  (must be ship, character, corporation or alliance)
-     * @param  int  $id  the type entity ID
+     * @param  int|null  $id  the type entity ID, null for NPCs and structures without a character
      * @param  string  $name  the type name
      * @return string
      */
-    public function zKillBoardToSlackLink(string $type, int $id, string $name): string
+    public function zKillBoardToSlackLink(string $type, ?int $id, string $name): string
     {
         if (! in_array($type, ['ship', 'character', 'corporation', 'alliance', 'kill', 'system', 'location']))
             return '';
+
+        if (is_null($id))
+            return $name;
 
         return sprintf('<https://zkillboard.com/%s/%d/|%s>', $type, $id, $name);
     }
@@ -122,14 +125,17 @@ trait NotificationTools
      * Build a link to zKillboard using Discord message formatting.
      *
      * @param  string  $type
-     * @param  int  $id
+     * @param  int|null  $id
      * @param  string  $name
      * @return string
      */
-    public function zKillBoardToDiscordLink(string $type, int $id, string $name): string
+    public function zKillBoardToDiscordLink(string $type, ?int $id, string $name): string
     {
         if (! in_array($type, ['ship', 'character', 'corporation', 'alliance', 'kill', 'system', 'location']))
             return '';
+
+        if (is_null($id))
+            return $name;
 
         return sprintf('[%s](https://zkillboard.com/%s/%d/)', $name, $type, $id);
     }
