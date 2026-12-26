@@ -84,5 +84,5 @@ return [
     'tower_resource_alert_msg' => 'Towers Need Resources',
     'killmails' => 'Killmails',
     'contract_created' => 'Contract Created',
-    'war_inactive_member' => 'War Inactive Member',
+    'inactive_member' => 'Inactive Corporation Member',
 ];
