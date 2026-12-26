@@ -47,6 +47,10 @@ return [
     'new_slack' => 'Intégration par Slack',
     'configured_integrations' => 'Intégrations configurées',
     'settings' => 'Paramètres',
+    'save_settings' => 'Save',
+    'suppress_duplicate_notifications' => 'Suppress duplicate notifications',
+    'suppress_duplicate_notifications_help' => 'When enabled, identical copies of the same event will only be sent once per configured destination for this group.',
+    'successfully_updated_settings' => 'Settings updated!',
 
     'setup_label' => 'Paramètres de notification',
     'setup_description' => 'Permet à l\'utilisateur de définir des canaux de notification et des abonnements.',
