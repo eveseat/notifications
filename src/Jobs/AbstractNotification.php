@@ -23,6 +23,8 @@
 namespace Seat\Notifications\Jobs;
 
 use Illuminate\Queue\SerializesModels;
+use Seat\Notifications\Models\NotificationHistory;
+use Throwable;
 
 /**
  * Class AbstractNotification.
@@ -39,6 +41,13 @@ abstract class AbstractNotification extends AbstractNotificationJob
     public $queue = 'notifications';
 
     public $mentions;
+
+    /**
+     * Claims held in notification_histories while duplicates of this event are suppressed.
+     *
+     * @var string[]
+     */
+    public array $suppression_hashes = [];
 
     /**
      * Get the notification's delivery channels.
@@ -72,5 +81,24 @@ abstract class AbstractNotification extends AbstractNotificationJob
     public function setMentions($mentions): void
     {
         $this->mentions = $mentions;
+    }
+
+    /**
+     * Let another copy of this event through when this one could not be delivered.
+     */
+    public function releaseSuppressionClaim(): void
+    {
+        if (! empty($this->suppression_hashes))
+            NotificationHistory::whereIn('hash', $this->suppression_hashes)->delete();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function failed(Throwable $exception)
+    {
+        $this->releaseSuppressionClaim();
+
+        parent::failed($exception);
     }
 }

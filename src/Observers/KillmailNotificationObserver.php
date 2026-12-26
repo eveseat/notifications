@@ -71,6 +71,8 @@ class KillmailNotificationObserver
 
         $this->dispatchNotifications('Killmail', $groups, function ($notificationClass) use ($when, $killmail) {
             return (new $notificationClass($killmail))->delay($when);
-        });
+        }, [
+            $killmail->killmail_id,
+        ]);
     }
 }

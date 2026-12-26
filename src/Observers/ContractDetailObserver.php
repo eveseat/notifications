@@ -84,6 +84,11 @@ class ContractDetailObserver
 
         $this->dispatchNotifications('contract_created', $groups, function ($notificationClass) use ($contract) {
             return new $notificationClass($contract);
-        });
+        }, [
+            $contract->contract_id,
+            $contract->status,
+            (string) $contract->date_accepted,
+            (string) $contract->date_completed,
+        ]);
     }
 }
