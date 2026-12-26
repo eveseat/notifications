@@ -42,7 +42,10 @@ class CharacterAffiliationObserver
         // ignore characters without a token, and older ones whose affiliation is created again
         $token = RefreshToken::where('created_at', '>', now()->subDay())->find($affiliation->character_id);
 
-        if (! is_null($token))
-            (new RefreshTokenObserver)->reportRegistration($token);
+        if (is_null($token))
+            return;
+
+        $observer = new RefreshTokenObserver;
+        $observer->reportRegistration($token);
     }
 }
