@@ -62,14 +62,14 @@ class InActiveCorpMember extends AbstractMailNotification
             ->greeting('Heads up!')
             ->subject('Inactive Member Notification')
             ->line(
-                $this->member->character->name . ' logged off more than 3 months ago at ' .
+                $this->member->character->name . ' has not logged in for some time. Their last logoff was at ' .
                 $this->member->logoff_date . '.'
             )
             ->action('View Corporation Tracking', route('seatcore::corporation.view.tracking', [
                 'corporation' => $this->member->corporation_id,
             ]))
             ->line(
-                'Last seen at ' . $this->member->location . ' in a ' .
+                'Last seen at ' . ($this->member->location->name ?? trans('web::seat.unknown')) . ' in a ' .
                 $this->member->ship->typeName
             );
     }
