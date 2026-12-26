@@ -35,8 +35,9 @@ class LoadRequiredUniverseIds
             // NPCs and structures have no character ID, and ESI refuses the whole request over an empty one
             $ids = $job->notification->getRequiredUniverseIds()->filter();
 
+            // an alert with an unknown name is better than no alert
             if ($ids->isNotEmpty())
-                ResolveUniverseNames::dispatchSync($ids);
+                rescue(fn () => ResolveUniverseNames::dispatchSync($ids));
         }
 
         $next($job);
