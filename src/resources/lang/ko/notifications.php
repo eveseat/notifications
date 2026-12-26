@@ -47,6 +47,10 @@ return [
     'new_slack' => 'Slack 신규 연동',
     'configured_integrations' => '환경설정 연동',
     'settings' => 'Settings',
+    'save_settings' => 'Save',
+    'suppress_duplicate_notifications' => 'Suppress duplicate notifications',
+    'suppress_duplicate_notifications_help' => 'When enabled, identical copies of the same event will only be sent once per configured destination for this group.',
+    'successfully_updated_settings' => 'Settings updated!',
 
     'setup_label' => 'Notifications Setup',
     'setup_description' => 'Allow user to define notification channels and subscriptions.',
