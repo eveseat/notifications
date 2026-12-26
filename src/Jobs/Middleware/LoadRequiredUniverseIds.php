@@ -31,12 +31,12 @@ class LoadRequiredUniverseIds
 {
     public function handle(object $job, Closure $next): void
     {
-        if (
-            $job instanceof SendQueuedNotifications
-            && $job->notification instanceof ExposesRequiredUniverseIds
-            && $job->notification->getRequiredUniverseIds()->isNotEmpty()
-        ) {
-            ResolveUniverseNames::dispatchSync($job->notification->getRequiredUniverseIds());
+        if ($job instanceof SendQueuedNotifications && $job->notification instanceof ExposesRequiredUniverseIds) {
+            // NPCs and structures have no character ID, and ESI refuses the whole request over an empty one
+            $ids = $job->notification->getRequiredUniverseIds()->filter();
+
+            if ($ids->isNotEmpty())
+                ResolveUniverseNames::dispatchSync($ids);
         }
 
         $next($job);

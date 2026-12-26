@@ -23,6 +23,9 @@
 namespace Seat\Notifications\Notifications\Corporations\Mail;
 
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Collection;
+use Seat\Notifications\Contracts\ExposesRequiredUniverseIds;
+use Seat\Notifications\Jobs\Middleware\LoadRequiredUniverseIds;
 use Seat\Notifications\Notifications\AbstractMailNotification;
 
 /**
@@ -30,7 +33,7 @@ use Seat\Notifications\Notifications\AbstractMailNotification;
  *
  * @package Seat\Notifications\Notifications\Corporations
  */
-class InActiveCorpMember extends AbstractMailNotification
+class InActiveCorpMember extends AbstractMailNotification implements ExposesRequiredUniverseIds
 {
     /**
      * @var \Seat\Eveapi\Models\Corporation\CorporationMemberTracking
@@ -46,6 +49,19 @@ class InActiveCorpMember extends AbstractMailNotification
     {
 
         $this->member = $member;
+    }
+
+    public function middleware(): array
+    {
+        return array_merge(
+            parent::middleware(),
+            [new LoadRequiredUniverseIds]
+        );
+    }
+
+    public function getRequiredUniverseIds(): Collection
+    {
+        return collect([$this->member->character_id]);
     }
 
     /**
@@ -70,7 +86,7 @@ class InActiveCorpMember extends AbstractMailNotification
             ]))
             ->line(
                 'Last seen at ' . ($this->member->location->name ?? trans('web::seat.unknown')) . ' in a ' .
-                $this->member->ship->typeName
+                ($this->member->ship->typeName ?? trans('web::seat.unknown'))
             );
     }
 

@@ -23,7 +23,10 @@
 namespace Seat\Notifications\Notifications\Corporations\Slack;
 
 use Illuminate\Notifications\Messages\SlackMessage;
+use Illuminate\Support\Collection;
 use Seat\Eveapi\Models\Corporation\CorporationMemberTracking;
+use Seat\Notifications\Contracts\ExposesRequiredUniverseIds;
+use Seat\Notifications\Jobs\Middleware\LoadRequiredUniverseIds;
 use Seat\Notifications\Notifications\AbstractSlackNotification;
 
 /**
@@ -31,7 +34,7 @@ use Seat\Notifications\Notifications\AbstractSlackNotification;
  *
  * @package Seat\Notifications\Notifications\Corporations
  */
-class InActiveCorpMember extends AbstractSlackNotification
+class InActiveCorpMember extends AbstractSlackNotification implements ExposesRequiredUniverseIds
 {
     /**
      * @var \Seat\Eveapi\Models\Corporation\CorporationMemberTracking
@@ -46,6 +49,19 @@ class InActiveCorpMember extends AbstractSlackNotification
     public function __construct(CorporationMemberTracking $member)
     {
         $this->member = $member;
+    }
+
+    public function middleware(): array
+    {
+        return array_merge(
+            parent::middleware(),
+            [new LoadRequiredUniverseIds]
+        );
+    }
+
+    public function getRequiredUniverseIds(): Collection
+    {
+        return collect([$this->member->character_id]);
     }
 
     /**
@@ -64,7 +80,7 @@ class InActiveCorpMember extends AbstractSlackNotification
                 ]))->fields([
                     'Member' => $this->member->character->name,
                     'Last Logoff' => $this->member->logoff_date,
-                    'Ship' => $this->member->ship->typeName,
+                    'Ship' => $this->member->ship->typeName ?? trans('web::seat.unknown'),
                 ]);
             });
 
