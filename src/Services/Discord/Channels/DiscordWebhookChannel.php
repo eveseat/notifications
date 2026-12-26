@@ -23,7 +23,9 @@
 namespace Seat\Notifications\Services\Discord\Channels;
 
 use GuzzleHttp\Client as HttpClient;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Notifications\Notification;
+use Seat\Notifications\Exceptions\WebhookException;
 use Seat\Notifications\Services\Discord\Messages\DiscordEmbed;
 use Seat\Notifications\Services\Discord\Messages\DiscordEmbedField;
 use Seat\Notifications\Services\Discord\Messages\DiscordMessage;
@@ -58,6 +60,8 @@ class DiscordWebhookChannel
      * @param  $notifiable
      * @param  \Illuminate\Notifications\Notification  $notification
      * @return \Psr\Http\Message\ResponseInterface|void
+     *
+     * @throws \Seat\Notifications\Exceptions\WebhookException
      */
     public function send($notifiable, Notification $notification)
     {
@@ -68,9 +72,13 @@ class DiscordWebhookChannel
             'data' => $this->buildJsonPayload($notification->toDiscord($notifiable)),
         ]);
 
-        return $this->http->post($url, $this->buildJsonPayload(
-            $notification->toDiscord($notifiable)
-        ));
+        try {
+            return $this->http->post($url, $this->buildJsonPayload(
+                $notification->toDiscord($notifiable)
+            ));
+        } catch (GuzzleException $exception) {
+            throw WebhookException::fromGuzzle($exception, $url, $notification);
+        }
     }
 
     /**

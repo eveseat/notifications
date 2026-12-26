@@ -41,6 +41,11 @@ abstract class AbstractNotificationJob extends Notification implements ShouldQue
     use InteractsWithQueue, Queueable, SerializesModels;
 
     /**
+     * Integration and group this notification is sent for, so an admin can tell which one is failing.
+     */
+    public ?string $source = null;
+
+    /**
      * When a job fails, grab some information and send a
      * GA event about the exception. The Analytics job
      * does the work of checking if analytics is disabled
@@ -54,17 +59,19 @@ abstract class AbstractNotificationJob extends Notification implements ShouldQue
      */
     public function failed(Throwable $exception)
     {
-        // Analytics. Report only the Exception class and message.
+        // Analytics. Report only the Exception class, as the message can contain private data.
         dispatch(new Analytics((new AnalyticsContainer)
             ->set('type', 'exception')
-            ->set('exd', get_class($exception) . ':' . $exception->getMessage())
+            ->set('exd', get_class($exception))
             ->set('exf', 1)))->onQueue('default');
 
         logger()->error(
             sprintf('[Jobs][Notifications][%s] An error occurred while processing notification:', $this->id),
             [
+                'notification' => static::class,
+                'source' => $this->source,
                 'error' => $exception->getMessage(),
-                'trace' => $exception->getTrace(),
+                'trace' => $exception->getTraceAsString(),
             ]);
     }
 

@@ -22,7 +22,9 @@
 
 namespace Seat\Notifications;
 
+use GuzzleHttp\Client as HttpClient;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Seat\Eveapi\Models\Character\CharacterNotification;
 use Seat\Eveapi\Models\Contracts\ContractDetail;
@@ -38,6 +40,7 @@ use Seat\Notifications\Observers\KillmailNotificationObserver;
 use Seat\Notifications\Observers\SquadApplicationObserver;
 use Seat\Notifications\Observers\SquadMemberObserver;
 use Seat\Notifications\Observers\UserObserver;
+use Seat\Notifications\Services\Slack\Channels\SlackWebhookChannel;
 use Seat\Services\AbstractSeatPlugin;
 use Seat\Services\Settings\Profile;
 use Seat\Web\Models\Squads\SquadApplication;
@@ -78,6 +81,11 @@ class NotificationsServiceProvider extends AbstractSeatPlugin
 
         // rate limiting for slack/discord
         $this->add_rate_limiters();
+
+        // replace Laravel's Slack channel with one that keeps the webhook URL out of errors
+        Notification::extend('slack', function ($app) {
+            return new SlackWebhookChannel($app->make(HttpClient::class));
+        });
     }
 
     /**

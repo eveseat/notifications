@@ -25,6 +25,7 @@ namespace Seat\Notifications\Traits;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Seat\Notifications\Jobs\AbstractNotificationJob;
 use Seat\Notifications\Models\NotificationHistory;
 use Throwable;
 
@@ -44,6 +45,7 @@ trait NotificationDispatchTool
                     return (object) [
                         'group_id' => $group->id,
                         'group_name' => $group->name,
+                        'source' => sprintf('integration "%s" (#%d), group "%s" (#%d)', $channel->name, $channel->id, $group->name, $group->id),
                         'suppress_duplicate_notifications' => $group->suppress_duplicate_notifications,
                         'channel' => $channel->type,
                         'route' => $route,
@@ -87,6 +89,9 @@ trait NotificationDispatchTool
 
                 $notification = $notification_creation_callback($handler);
                 $notification->setMentions($integration->mentions);
+
+                if ($notification instanceof AbstractNotificationJob)
+                    $notification->source = $integration->source;
 
                 if ($integration->suppress_duplicate_notifications && ! is_null($suppression_key)) {
                     $hashes = $this->claimNotification($integration, $alert_type, $suppression_key, $suppression_windows);
