@@ -23,6 +23,8 @@
 namespace Seat\Notifications\Jobs;
 
 use Illuminate\Queue\SerializesModels;
+use Seat\Notifications\Models\NotificationHistory;
+use Throwable;
 
 /**
  * Class AbstractNotification.
@@ -39,6 +41,13 @@ abstract class AbstractNotification extends AbstractNotificationJob
     public $queue = 'notifications';
 
     public $mentions;
+
+    /**
+     * Claims held in notification_histories while duplicates of this event are suppressed.
+     *
+     * @var string[]
+     */
+    public array $suppression_hashes = [];
 
     /**
      * Get the notification's delivery channels.
@@ -75,42 +84,21 @@ abstract class AbstractNotification extends AbstractNotificationJob
     }
 
     /**
-     * Return the identifying payload used for duplicate suppression.
-     * Return an associative array describing the event identity, or null to
-     * skip suppression for this notification instance.
-     *
-     * @return array<string, mixed>|null
+     * Let another copy of this event through when this one could not be delivered.
      */
-    public function duplicateSuppressionKey()
+    public function releaseSuppressionClaim(): void
     {
-        return [
-            'notification' => static::class,
-            'properties' => collect((array) $this)
-                ->mapWithKeys(function ($value, $key) {
-                    if (! str_contains($key, "\0"))
-                        return [$key => $value];
+        if (! empty($this->suppression_hashes))
+            NotificationHistory::whereIn('hash', $this->suppression_hashes)->delete();
+    }
 
-                    return [substr($key, strrpos($key, "\0") + 1) => $value];
-                })
-                ->except([
-                    'mentions',
-                    'job',
-                    'queue',
-                    'connection',
-                    'delay',
-                    'afterCommit',
-                    'chained',
-                    'chainConnection',
-                    'chainQueue',
-                    'chainCatchCallbacks',
-                    'middleware',
-                    'tries',
-                    'timeout',
-                    'maxExceptions',
-                    'locale',
-                ])
-                ->sortKeys()
-                ->all(),
-        ];
+    /**
+     * {@inheritdoc}
+     */
+    public function failed(Throwable $exception)
+    {
+        $this->releaseSuppressionClaim();
+
+        parent::failed($exception);
     }
 }

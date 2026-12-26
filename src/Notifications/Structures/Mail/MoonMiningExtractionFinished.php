@@ -26,6 +26,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Seat\Eveapi\Models\Character\CharacterNotification;
 use Seat\Eveapi\Models\Sde\InvType;
 use Seat\Eveapi\Models\Sde\MapDenormalize;
+use Seat\Notifications\Notifications\AbstractMailNotification;
 use Seat\Notifications\Traits\NotificationTools;
 
 /**
@@ -33,7 +34,7 @@ use Seat\Notifications\Traits\NotificationTools;
  *
  * @package Seat\Notifications\Notifications\Structures
  */
-class MoonMiningExtractionFinished
+class MoonMiningExtractionFinished extends AbstractMailNotification
 {
     use NotificationTools;
 
@@ -50,17 +51,6 @@ class MoonMiningExtractionFinished
     public function __construct(CharacterNotification $notification)
     {
         $this->notification = $notification;
-    }
-
-    public function duplicateSuppressionKey()
-    {
-        return [
-            'type' => 'character_notification',
-            'notification_type' => $this->notification->type,
-            'sender_id' => $this->notification->sender_id,
-            'timestamp' => $this->notification->timestamp,
-            'text' => $this->notification->text,
-        ];
     }
 
     /**

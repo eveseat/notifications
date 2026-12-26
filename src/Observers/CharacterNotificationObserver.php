@@ -38,6 +38,12 @@ class CharacterNotificationObserver
     const EXPIRATION_DELAY = 3600;
 
     /**
+     * Seconds the timestamps of two copies can differ while still counting as the same event.
+     * Anything from twice this value apart is always a new event.
+     */
+    const SUPPRESSION_WINDOW = 300;
+
+    /**
      * @param  \Seat\Eveapi\Models\Character\CharacterNotification  $notification
      */
     public function created(CharacterNotification $notification)
@@ -68,8 +74,14 @@ class CharacterNotificationObserver
                 $query->orWhere('affiliation_id', $notification->recipient->affiliation->corporation_id);
             })->get();
 
+        // claiming the next window as well catches copies on both sides of a boundary
+        $window = intdiv($notification->timestamp->getTimestamp(), self::SUPPRESSION_WINDOW);
+
         $this->dispatchNotifications($notification->type, $groups, function ($notificationClass) use ($notification) {
             return new $notificationClass($notification);
-        });
+        }, [
+            $notification->sender_id,
+            $notification->getAttributes()['text'] ?? null,
+        ], [$window, $window + 1]);
     }
 }

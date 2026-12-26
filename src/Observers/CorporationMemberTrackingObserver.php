@@ -79,6 +79,10 @@ class CorporationMemberTrackingObserver
 
         $this->dispatchNotifications('inactive_member', $groups, function ($notificationClass) use ($member) {
             return new $notificationClass($member);
-        });
+        }, [
+            $member->corporation_id,
+            $member->character_id,
+            (string) $member->logoff_date,
+        ]);
     }
 }

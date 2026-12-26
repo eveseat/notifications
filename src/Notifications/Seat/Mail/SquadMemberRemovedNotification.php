@@ -23,7 +23,7 @@
 namespace Seat\Notifications\Notifications\Seat\Mail;
 
 use Illuminate\Notifications\Messages\MailMessage;
-use Seat\Notifications\Notifications\AbstractNotification;
+use Seat\Notifications\Notifications\AbstractMailNotification;
 use Seat\Web\Models\Squads\Squad;
 use Seat\Web\Models\Squads\SquadMember;
 use Seat\Web\Models\User;
@@ -33,7 +33,7 @@ use Seat\Web\Models\User;
  *
  * @package Seat\Notifications\Notifications\Seat
  */
-class SquadMemberRemovedNotification extends AbstractNotification
+class SquadMemberRemovedNotification extends AbstractMailNotification
 {
     /**
      * @var \Seat\Web\Models\Squads\Squad
@@ -56,15 +56,6 @@ class SquadMemberRemovedNotification extends AbstractNotification
         $this->user = User::find($member->user_id);
     }
 
-    public function duplicateSuppressionKey()
-    {
-        return [
-            'type' => 'squad_member_removed',
-            'squad_id' => $this->squad->id ?? null,
-            'user_id' => $this->user->id ?? null,
-        ];
-    }
-
     /**
      * Get the mail representation of the notification.
      *
@@ -78,8 +69,8 @@ class SquadMemberRemovedNotification extends AbstractNotification
             ->greeting('Heads up!')
             ->line('A squad has lost a member on SeAT!')
             ->line(
-                'The user  ' . $this->user->name . ' has joined the ' .
-                'squad ' . $this->squad->name
+                'The user  ' . $this->user->name . ' has left the ' .
+                'squad ' . $this->squad->name . '.'
             )
             ->action('Check it out on SeAT', $this->squad->link);
     }
