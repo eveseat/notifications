@@ -69,10 +69,10 @@ class CharacterNotificationObserver
         $groups = NotificationGroup::with('alerts', 'affiliations')
             ->whereHas('alerts', function ($query) use ($notification) {
                 $query->where('alert', $notification->type);
-            })->whereHas('affiliations', function ($query) use ($notification) {
-                $query->where('affiliation_id', $notification->character_id);
-                $query->orWhere('affiliation_id', $notification->recipient->affiliation->corporation_id);
-            })->get();
+            })->concerning([
+                $notification->character_id,
+                $notification->recipient->affiliation->corporation_id,
+            ])->get();
 
         // claiming the next window as well catches copies on both sides of a boundary
         $window = intdiv($notification->timestamp->getTimestamp(), self::SUPPRESSION_WINDOW);

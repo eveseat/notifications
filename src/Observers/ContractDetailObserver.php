@@ -75,12 +75,12 @@ class ContractDetailObserver
         $groups = NotificationGroup::with('alerts', 'affiliations')
             ->whereHas('alerts', function ($query) {
                 $query->where('alert', 'contract_created');
-            })->whereHas('affiliations', function ($query) use ($contract) {
-                $query->where('affiliation_id', $contract->issuer_id);
-                $query->orWhere('affiliation_id', $contract->assignee_id);
-                $query->orWhere('affiliation_id', $contract->acceptor_id);
-                $query->orWhere('affiliation_id', $contract->issuer_corporation_id);
-            })->get();
+            })->concerning([
+                $contract->issuer_id,
+                $contract->assignee_id,
+                $contract->acceptor_id,
+                $contract->issuer_corporation_id,
+            ])->get();
 
         $this->dispatchNotifications('contract_created', $groups, function ($notificationClass) use ($contract) {
             return new $notificationClass($contract);
