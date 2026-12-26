@@ -62,6 +62,7 @@ class InActiveCorpMember extends AbstractSlackNotification
                 $attachment->title('Tracking Details', route('seatcore::corporation.view.tracking', [
                     'corporation' => $this->member->corporation_id,
                 ]))->fields([
+                    'Member' => $this->member->character->name,
                     'Last Logoff' => $this->member->logoff_date,
                     'Ship' => $this->member->ship->typeName,
                 ]);

@@ -60,6 +60,7 @@ class InActiveCorpMember extends AbstractDiscordNotification
                     route('seatcore::corporation.view.default', ['corporation' => $this->member->corporation_id])
                 );
 
+                $embed->field('Member', $this->member->character->name);
                 $embed->field('Last Logoff', $this->member->logoff_date);
                 $embed->field('Ship', $this->member->ship->typeName);
             });

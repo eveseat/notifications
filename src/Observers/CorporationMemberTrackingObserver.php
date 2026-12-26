@@ -72,10 +72,10 @@ class CorporationMemberTrackingObserver
         $groups = NotificationGroup::with('alerts', 'affiliations')
             ->whereHas('alerts', function ($query) {
                 $query->where('alert', 'inactive_member');
-            })->whereHas('affiliations', function ($query) use ($member) {
-                $query->where('affiliation_id', $member->character_id);
-                $query->orWhere('affiliation_id', $member->corporation_id);
-            })->get();
+            })->concerning([
+                $member->character_id,
+                $member->corporation_id,
+            ])->get();
 
         $this->dispatchNotifications('inactive_member', $groups, function ($notificationClass) use ($member) {
             return new $notificationClass($member);

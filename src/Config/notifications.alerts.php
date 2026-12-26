@@ -451,8 +451,9 @@ return [
         ],
     ],
     'inactive_member' => [
-        'label' => 'notifications::alerts.war_inactive_member',
+        'label' => 'notifications::alerts.inactive_member',
         'handlers' => [
+            'mail' => \Seat\Notifications\Notifications\Corporations\Mail\InActiveCorpMember::class,
             'discord' => \Seat\Notifications\Notifications\Corporations\Discord\InActiveCorpMember::class,
             'slack' => \Seat\Notifications\Notifications\Corporations\Slack\InActiveCorpMember::class,
         ],
