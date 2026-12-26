@@ -84,5 +84,5 @@ return [
     'tower_resource_alert_msg' => 'Towers Need Resources',
     'killmails' => '击杀记录',
     'contract_created' => '合同已创建',
-    'war_inactive_member' => '战争非活跃成员',
+    'inactive_member' => 'Inactive Corporation Member',
 ];
