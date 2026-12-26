@@ -61,12 +61,12 @@ class KillmailNotificationObserver
         $groups = NotificationGroup::with('alerts', 'affiliations')
             ->whereHas('alerts', function ($query) {
                 $query->where('alert', 'killmail');
-            })->whereHas('affiliations', function ($query) use ($killmail) {
-                $query->where('affiliation_id', $killmail->victim->character_id);
-                $query->orWhere('affiliation_id', $killmail->victim->corporation_id);
-                $query->orWhereIn('affiliation_id', $killmail->attackers->pluck('character_id'));
-                $query->orWhereIn('affiliation_id', $killmail->attackers->pluck('corporation_id'));
-            })->get();
+            })->concerning([
+                $killmail->victim->character_id,
+                $killmail->victim->corporation_id,
+                ...$killmail->attackers->pluck('character_id'),
+                ...$killmail->attackers->pluck('corporation_id'),
+            ])->get();
         $when = now()->addMinutes(5);
 
         $this->dispatchNotifications('Killmail', $groups, function ($notificationClass) use ($when, $killmail) {

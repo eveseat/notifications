@@ -23,6 +23,9 @@
 namespace Seat\Notifications\Notifications\Corporations\Mail;
 
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Collection;
+use Seat\Notifications\Contracts\ExposesRequiredUniverseIds;
+use Seat\Notifications\Jobs\Middleware\LoadRequiredUniverseIds;
 use Seat\Notifications\Notifications\AbstractMailNotification;
 
 /**
@@ -30,7 +33,7 @@ use Seat\Notifications\Notifications\AbstractMailNotification;
  *
  * @package Seat\Notifications\Notifications\Corporations
  */
-class InActiveCorpMember extends AbstractMailNotification
+class InActiveCorpMember extends AbstractMailNotification implements ExposesRequiredUniverseIds
 {
     /**
      * @var \Seat\Eveapi\Models\Corporation\CorporationMemberTracking
@@ -48,6 +51,19 @@ class InActiveCorpMember extends AbstractMailNotification
         $this->member = $member;
     }
 
+    public function middleware(): array
+    {
+        return array_merge(
+            parent::middleware(),
+            [new LoadRequiredUniverseIds]
+        );
+    }
+
+    public function getRequiredUniverseIds(): Collection
+    {
+        return collect([$this->member->character_id]);
+    }
+
     /**
      * Get the mail representation of the notification.
      *
@@ -62,15 +78,15 @@ class InActiveCorpMember extends AbstractMailNotification
             ->greeting('Heads up!')
             ->subject('Inactive Member Notification')
             ->line(
-                $this->member->character->name . ' logged off more than 3 months ago at ' .
+                $this->member->character->name . ' has not logged in for some time. Their last logoff was at ' .
                 $this->member->logoff_date . '.'
             )
             ->action('View Corporation Tracking', route('seatcore::corporation.view.tracking', [
                 'corporation' => $this->member->corporation_id,
             ]))
             ->line(
-                'Last seen at ' . $this->member->location . ' in a ' .
-                $this->member->ship->typeName
+                'Last seen at ' . ($this->member->location->name ?? trans('web::seat.unknown')) . ' in a ' .
+                ($this->member->ship->typeName ?? trans('web::seat.unknown'))
             );
     }
 

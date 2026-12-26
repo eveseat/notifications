@@ -128,10 +128,10 @@ class RefreshTokenObserver
             $groups = NotificationGroup::with('alerts', 'affiliations')
                 ->whereHas('alerts', function ($query) use ($type) {
                     $query->where('alert', $type);
-                })->whereHas('affiliations', function ($query) use ($token) {
-                    $query->where('affiliation_id', $token->character_id);
-                    $query->orWhere('affiliation_id', $token->affiliation->corporation_id);
-                })->get();
+                })->concerning([
+                    $token->character_id,
+                    $token->affiliation->corporation_id,
+                ])->get();
 
             $this->dispatchNotifications($type, $groups, function ($notificationClass) use ($token, $type) {
                 $notification = new $notificationClass($token);

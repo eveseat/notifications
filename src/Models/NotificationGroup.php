@@ -22,6 +22,7 @@
 
 namespace Seat\Notifications\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 
@@ -65,6 +66,23 @@ class NotificationGroup extends Model
     {
 
         return $this->hasMany(GroupAffiliation::class);
+    }
+
+    /**
+     * Limit to groups with at least one of these characters or corporations as affiliation.
+     * A group without affiliations wants everything, so it always matches.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  array  $entity_ids
+     */
+    public function scopeConcerning(Builder $query, array $entity_ids)
+    {
+        $query->where(function (Builder $query) use ($entity_ids) {
+            $query->doesntHave('affiliations')
+                ->orWhereHas('affiliations', function (Builder $query) use ($entity_ids) {
+                    $query->whereIn('affiliation_id', $entity_ids);
+                });
+        });
     }
 
     /**

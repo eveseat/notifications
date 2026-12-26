@@ -22,12 +22,15 @@
 
 namespace Seat\Notifications\Notifications\Corporations\Discord;
 
+use Illuminate\Support\Collection;
 use Seat\Eveapi\Models\Corporation\CorporationMemberTracking;
+use Seat\Notifications\Contracts\ExposesRequiredUniverseIds;
+use Seat\Notifications\Jobs\Middleware\LoadRequiredUniverseIds;
 use Seat\Notifications\Notifications\AbstractDiscordNotification;
 use Seat\Notifications\Services\Discord\Messages\DiscordEmbed;
 use Seat\Notifications\Services\Discord\Messages\DiscordMessage;
 
-class InActiveCorpMember extends AbstractDiscordNotification
+class InActiveCorpMember extends AbstractDiscordNotification implements ExposesRequiredUniverseIds
 {
      /**
        * @var \Seat\Eveapi\Models\Corporation\CorporationMemberTracking
@@ -42,6 +45,19 @@ class InActiveCorpMember extends AbstractDiscordNotification
     public function __construct(CorporationMemberTracking $member)
     {
         $this->member = $member;
+    }
+
+    public function middleware(): array
+    {
+        return array_merge(
+            parent::middleware(),
+            [new LoadRequiredUniverseIds]
+        );
+    }
+
+    public function getRequiredUniverseIds(): Collection
+    {
+        return collect([$this->member->character_id]);
     }
 
     /**
@@ -60,8 +76,9 @@ class InActiveCorpMember extends AbstractDiscordNotification
                     route('seatcore::corporation.view.default', ['corporation' => $this->member->corporation_id])
                 );
 
+                $embed->field('Member', $this->member->character->name);
                 $embed->field('Last Logoff', $this->member->logoff_date);
-                $embed->field('Ship', $this->member->ship->typeName);
+                $embed->field('Ship', $this->member->ship->typeName ?? trans('web::seat.unknown'));
             });
 
         if (carbon()->diffInMonths($this->member->logon_date) > 1)
