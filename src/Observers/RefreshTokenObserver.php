@@ -105,6 +105,19 @@ class RefreshTokenObserver
     }
 
     /**
+     * Report a character removed from an account by its user.
+     *
+     * @param  \Seat\Eveapi\Models\RefreshToken  $token
+     */
+    public function reportUnlink(RefreshToken $token)
+    {
+        logger()->debug(
+            sprintf('[Notifications][%d] Access Token - Queuing job due to unlinked character.', $token->character_id));
+
+        $this->dispatch($token, 'unlinked_token');
+    }
+
+    /**
      * @param  \Seat\Eveapi\Models\RefreshToken  $token
      * @param  string  $type
      */

@@ -24,6 +24,7 @@ namespace Seat\Notifications;
 
 use GuzzleHttp\Client as HttpClient;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Seat\Eveapi\Models\Character\CharacterAffiliation;
@@ -47,6 +48,7 @@ use Seat\Notifications\Observers\UserObserver;
 use Seat\Notifications\Services\Slack\Channels\SlackWebhookChannel;
 use Seat\Services\AbstractSeatPlugin;
 use Seat\Services\Settings\Profile;
+use Seat\Web\Events\CharacterUnlinked;
 use Seat\Web\Models\Squads\SquadApplication;
 use Seat\Web\Models\Squads\SquadMember;
 use Seat\Web\Models\User;
@@ -202,6 +204,10 @@ class NotificationsServiceProvider extends AbstractSeatPlugin
         ContractDetail::observe(ContractDetailObserver::class);
         RefreshToken::observe(RefreshTokenObserver::class);
         CharacterAffiliation::observe(CharacterAffiliationObserver::class);
+
+        Event::listen(CharacterUnlinked::class, function (CharacterUnlinked $event) {
+            (new RefreshTokenObserver)->reportUnlink($event->token);
+        });
     }
 
     /**

@@ -36,10 +36,12 @@ use Seat\Web\Models\User;
  */
 class DisabledToken extends AbstractDiscordNotification
 {
+    protected const CONTENT = 'A corporation members token has been revoked!';
+
     /**
      * @var \Seat\Eveapi\Models\RefreshToken
      */
-    private $token;
+    protected $token;
 
     /**
      * DisabledToken constructor.
@@ -58,7 +60,7 @@ class DisabledToken extends AbstractDiscordNotification
     public function populateMessage(DiscordMessage $message, $notifiable)
     {
         $message
-            ->content('A corporation members token has been revoked!')
+            ->content(static::CONTENT)
             ->from('SeAT State of Things')
             ->embed(function (DiscordEmbed $embed) {
                 $corporation_id = $this->token->affiliation->corporation_id;

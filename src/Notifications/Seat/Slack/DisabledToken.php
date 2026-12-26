@@ -34,10 +34,12 @@ use Seat\Web\Models\User;
  */
 class DisabledToken extends AbstractSlackNotification
 {
+    protected const CONTENT = 'A corporation members token has been revoked!';
+
     /**
      * @var \Seat\Eveapi\Models\RefreshToken
      */
-    private $token;
+    protected $token;
 
     /**
      * DisabledToken constructor.
@@ -59,7 +61,7 @@ class DisabledToken extends AbstractSlackNotification
     {
         return (new SlackMessage)
             ->error()
-            ->content('A corporation members token has been revoked!')
+            ->content(static::CONTENT)
             ->from('SeAT State of Things')
             ->attachment(function ($attachment) {
                 $owner = User::where('id', $this->token->user_id)

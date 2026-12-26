@@ -52,6 +52,13 @@ return [
             'slack' => \Seat\Notifications\Notifications\Seat\Slack\DisabledToken::class,
         ],
     ],
+    'unlinked_token' => [
+        'label' => 'notifications::alerts.unlinked_token',
+        'handlers' => [
+            'discord' => \Seat\Notifications\Notifications\Seat\Discord\UnlinkedToken::class,
+            'slack' => \Seat\Notifications\Notifications\Seat\Slack\UnlinkedToken::class,
+        ],
+    ],
     'enabled_token' => [
         'label' => 'notifications::alerts.enabled_token',
         'handlers' => [

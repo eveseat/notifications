@@ -26,6 +26,7 @@ return [
     'deleted_user' => 'Deleted User',
     'registered_token' => 'Registered Token',
     'disabled_token' => 'Invalidated Token',
+    'unlinked_token' => 'Unlinked Token',
     'enabled_token' => 'Restored Token',
 
     //Squads
