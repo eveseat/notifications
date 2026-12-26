@@ -47,6 +47,10 @@ return [
     'new_slack' => 'New Slack Integration',
     'configured_integrations' => 'Configured Integrations',
     'settings' => 'Setări',
+    'save_settings' => 'Save',
+    'suppress_duplicate_notifications' => 'Suppress duplicate notifications',
+    'suppress_duplicate_notifications_help' => 'When enabled, identical copies of the same event will only be sent once per configured destination for this group.',
+    'successfully_updated_settings' => 'Settings updated!',
 
     'setup_label' => 'Setările notificăriilor',
     'setup_description' => 'Permite utilizatorului să definească canalele de notificare și abonamentele.',
