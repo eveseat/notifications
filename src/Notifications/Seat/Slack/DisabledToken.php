@@ -65,11 +65,14 @@ class DisabledToken extends AbstractSlackNotification
                 $owner = User::where('id', $this->token->user_id)
                     ->first();
 
-                $attachment->title('Token Details', route('seatcore::corporation.view.tracking', [
-                    'corporation_id' => $this->token->affiliation->corporation_id,
-                ]))->fields([
-                    'Character Name' => $this->token->character->name,
-                    'Main Character' => $owner->name,
+                $corporation_id = $this->token->affiliation->corporation_id;
+
+                $attachment->title(
+                    'Token Details',
+                    $corporation_id ? route('seatcore::corporation.view.tracking', ['corporation' => $corporation_id]) : null
+                )->fields([
+                    'Character Name' => $this->token->character->name ?? trans('web::seat.unknown'),
+                    'Main Character' => $owner->name ?? trans('web::seat.unknown'),
                 ]);
             });
     }

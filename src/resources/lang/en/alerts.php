@@ -23,8 +23,10 @@
 return [
     // Core
     'created_user' => 'Created User',
+    'deleted_user' => 'Deleted User',
+    'registered_token' => 'Registered Token',
     'disabled_token' => 'Invalidated Token',
-    'enabled_token' => 'Registered Token',
+    'enabled_token' => 'Restored Token',
 
     //Squads
     'squad_application' => 'Squad Applications',

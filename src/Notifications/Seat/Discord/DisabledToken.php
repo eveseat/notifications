@@ -61,17 +61,17 @@ class DisabledToken extends AbstractDiscordNotification
             ->content('A corporation members token has been revoked!')
             ->from('SeAT State of Things')
             ->embed(function (DiscordEmbed $embed) {
+                $corporation_id = $this->token->affiliation->corporation_id;
+
                 $embed->timestamp(carbon());
                 $embed->author(
                     'SeAT State of Things',
                     asset('web/img/favicon/apple-icon-180x180.png'),
-                    route('seatcore::corporation.view.tracking', [
-                        'corporation_id' => $this->token->affiliation->corporation_id,
-                    ]));
+                    $corporation_id ? route('seatcore::corporation.view.tracking', ['corporation' => $corporation_id]) : null);
 
                 $embed->field(function (DiscordEmbedField $field) {
                     $field->name('Character Name')
-                        ->value($this->token->affiliation->name)
+                        ->value($this->token->character->name ?? trans('web::seat.unknown'))
                         ->long();
                 });
 
@@ -79,7 +79,7 @@ class DisabledToken extends AbstractDiscordNotification
                     $owner = User::find($this->token->user_id);
 
                     $field->name('Main Character')
-                        ->value($owner->name)
+                        ->value($owner->name ?? trans('web::seat.unknown'))
                         ->long();
                 });
             })

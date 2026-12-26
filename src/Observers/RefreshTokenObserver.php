@@ -25,6 +25,7 @@ namespace Seat\Notifications\Observers;
 use Seat\Eveapi\Models\RefreshToken;
 use Seat\Notifications\Models\NotificationGroup;
 use Seat\Notifications\Traits\NotificationDispatchTool;
+use Throwable;
 
 /**
  * Class RefreshTokenObserver.
@@ -36,10 +37,54 @@ class RefreshTokenObserver
     use NotificationDispatchTool;
 
     /**
+     * Seconds during which a token disabled again without being restored is not reported.
+     */
+    const REPEAT_DELAY = 3600;
+
+    /**
+     * @param  \Seat\Eveapi\Models\RefreshToken  $token
+     */
+    public function created(RefreshToken $token)
+    {
+        cache()->forget($this->getCacheKey($token));
+
+        // groups are matched by corporation - when it is still unknown, CharacterAffiliationObserver takes over
+        if (! $token->affiliation()->exists())
+            return;
+
+        $this->reportRegistration($token);
+    }
+
+    /**
+     * @param  \Seat\Eveapi\Models\RefreshToken  $token
+     */
+    public function reportRegistration(RefreshToken $token)
+    {
+        // an affiliation can be created again during the first day, report the character once
+        $key = sprintf('notifications.registered_token.%d.%d', $token->character_id, $token->created_at->timestamp);
+
+        if (! cache()->add($key, true, now()->addDay()))
+            return;
+
+        logger()->debug(
+            sprintf('[Notifications][%d] Access Token - Queuing job due to first access token.', $token->character_id));
+
+        $this->dispatch($token, 'registered_token');
+    }
+
+    /**
      * @param  \Seat\Eveapi\Models\RefreshToken  $token
      */
     public function deleted(RefreshToken $token)
     {
+        // the user is being deleted, there will be nothing left to report on
+        if ($token->isForceDeleting())
+            return;
+
+        // every queued job using a revoked token deletes it again, report it once
+        if (! cache()->add($this->getCacheKey($token), true, self::REPEAT_DELAY))
+            return;
+
         logger()->debug(
             sprintf('[Notifications][%d] Access Token - Queuing job due to removed access token.', $token->character_id));
 
@@ -51,6 +96,8 @@ class RefreshTokenObserver
      */
     public function restored(RefreshToken $token)
     {
+        cache()->forget($this->getCacheKey($token));
+
         logger()->debug(
             sprintf('[Notifications][%d] Access Token - Queuing job due to restored access token.', $token->character_id));
 
@@ -63,16 +110,36 @@ class RefreshTokenObserver
      */
     private function dispatch(RefreshToken $token, string $type)
     {
-        $groups = NotificationGroup::with('alerts', 'affiliations')
-            ->whereHas('alerts', function ($query) use ($type) {
-                $query->where('alert', $type);
-            })->whereHas('affiliations', function ($query) use ($token) {
-                $query->where('affiliation_id', $token->character_id);
-                $query->orWhere('affiliation_id', $token->affiliation->corporation_id);
-            })->get();
+        // a failing alert must not interrupt a login or a job
+        try {
+            $groups = NotificationGroup::with('alerts', 'affiliations')
+                ->whereHas('alerts', function ($query) use ($type) {
+                    $query->where('alert', $type);
+                })->whereHas('affiliations', function ($query) use ($token) {
+                    $query->where('affiliation_id', $token->character_id);
+                    $query->orWhere('affiliation_id', $token->affiliation->corporation_id);
+                })->get();
 
-        $this->dispatchNotifications($type, $groups, function ($notificationClass) use ($token) {
-            return new $notificationClass($token);
-        });
+            $this->dispatchNotifications($type, $groups, function ($notificationClass) use ($token, $type) {
+                $notification = new $notificationClass($token);
+
+                // the login which registers a character stores its name after the token
+                return $type === 'registered_token' ? $notification->delay(60) : $notification;
+            });
+        } catch (Throwable $exception) {
+            logger()->error($exception->getMessage());
+
+            // allow the next attempt to report it
+            cache()->forget($this->getCacheKey($token));
+        }
+    }
+
+    /**
+     * @param  \Seat\Eveapi\Models\RefreshToken  $token
+     * @return string
+     */
+    private function getCacheKey(RefreshToken $token): string
+    {
+        return sprintf('notifications.disabled_token.%d', $token->character_id);
     }
 }

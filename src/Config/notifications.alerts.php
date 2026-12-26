@@ -30,6 +30,21 @@ return [
             'slack' => \Seat\Notifications\Notifications\Seat\Slack\CreatedUser::class,
         ],
     ],
+    'deleted_user' => [
+        'label' => 'notifications::alerts.deleted_user',
+        'handlers' => [
+            'mail' => \Seat\Notifications\Notifications\Seat\Mail\DeletedUser::class,
+            'discord' => \Seat\Notifications\Notifications\Seat\Discord\DeletedUser::class,
+            'slack' => \Seat\Notifications\Notifications\Seat\Slack\DeletedUser::class,
+        ],
+    ],
+    'registered_token' => [
+        'label' => 'notifications::alerts.registered_token',
+        'handlers' => [
+            'discord' => \Seat\Notifications\Notifications\Seat\Discord\RegisteredToken::class,
+            'slack' => \Seat\Notifications\Notifications\Seat\Slack\RegisteredToken::class,
+        ],
+    ],
     'disabled_token' => [
         'label' => 'notifications::alerts.disabled_token',
         'handlers' => [

@@ -43,22 +43,34 @@ class UserObserver
         logger()->debug(
             sprintf('[Notifications][%d] User Account - Queuing job due to new user account creation.', $user->id));
 
-        $this->dispatch($user);
+        $this->dispatch($user, 'created_user');
     }
 
     /**
-     * Queue notification based on User Creation.
-     *
      * @param  \Seat\Web\Models\User  $user
      */
-    private function dispatch(User $user)
+    public function deleted(User $user)
+    {
+        logger()->debug(
+            sprintf('[Notifications][%d] User Account - Queuing job due to user account deletion.', $user->id));
+
+        $this->dispatch($user, 'deleted_user');
+    }
+
+    /**
+     * Queue notification based on User Creation or Deletion.
+     *
+     * @param  \Seat\Web\Models\User  $user
+     * @param  string  $type
+     */
+    private function dispatch(User $user, string $type)
     {
         $groups = NotificationGroup::with('alerts')
-            ->whereHas('alerts', function ($query) {
-                $query->where('alert', 'created_user');
+            ->whereHas('alerts', function ($query) use ($type) {
+                $query->where('alert', $type);
             })->get();
 
-        $this->dispatchNotifications('created_user', $groups, function ($notificationClass) use ($user) {
+        $this->dispatchNotifications($type, $groups, function ($notificationClass) use ($user) {
             return new $notificationClass($user);
         });
     }

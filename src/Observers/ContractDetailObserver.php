@@ -77,7 +77,7 @@ class ContractDetailObserver
                 $query->where('alert', 'contract_created');
             })->whereHas('affiliations', function ($query) use ($contract) {
                 $query->where('affiliation_id', $contract->issuer_id);
-                $query->orWhere('affiliation_id', $contract->assingee_id);
+                $query->orWhere('affiliation_id', $contract->assignee_id);
                 $query->orWhere('affiliation_id', $contract->acceptor_id);
                 $query->orWhere('affiliation_id', $contract->issuer_corporation_id);
             })->get();

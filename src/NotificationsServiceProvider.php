@@ -26,17 +26,21 @@ use GuzzleHttp\Client as HttpClient;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Seat\Eveapi\Models\Character\CharacterAffiliation;
 use Seat\Eveapi\Models\Character\CharacterNotification;
 use Seat\Eveapi\Models\Contracts\ContractDetail;
 use Seat\Eveapi\Models\Corporation\CorporationMemberTracking;
 use Seat\Eveapi\Models\Killmails\KillmailDetail;
+use Seat\Eveapi\Models\RefreshToken;
 use Seat\Notifications\Notifications\AbstractDiscordNotification;
 use Seat\Notifications\Notifications\AbstractMailNotification;
 use Seat\Notifications\Notifications\AbstractSlackNotification;
+use Seat\Notifications\Observers\CharacterAffiliationObserver;
 use Seat\Notifications\Observers\CharacterNotificationObserver;
 use Seat\Notifications\Observers\ContractDetailObserver;
 use Seat\Notifications\Observers\CorporationMemberTrackingObserver;
 use Seat\Notifications\Observers\KillmailNotificationObserver;
+use Seat\Notifications\Observers\RefreshTokenObserver;
 use Seat\Notifications\Observers\SquadApplicationObserver;
 use Seat\Notifications\Observers\SquadMemberObserver;
 use Seat\Notifications\Observers\UserObserver;
@@ -196,6 +200,8 @@ class NotificationsServiceProvider extends AbstractSeatPlugin
         SquadApplication::observe(SquadApplicationObserver::class);
         SquadMember::observe(SquadMemberObserver::class);
         ContractDetail::observe(ContractDetailObserver::class);
+        RefreshToken::observe(RefreshTokenObserver::class);
+        CharacterAffiliation::observe(CharacterAffiliationObserver::class);
     }
 
     /**
