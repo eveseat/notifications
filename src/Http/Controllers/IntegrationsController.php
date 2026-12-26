@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Notification;
 use Seat\Notifications\Http\Validation\DiscordIntegration;
 use Seat\Notifications\Http\Validation\EmailIntegration;
 use Seat\Notifications\Http\Validation\SlackIntegration;
+use Seat\Notifications\Jobs\AbstractNotificationJob;
 use Seat\Notifications\Models\Integration;
 use Seat\Web\Http\Controllers\Controller;
 use Yajra\DataTables\DataTables;
@@ -103,7 +104,12 @@ class IntegrationsController extends Controller
         $key = array_key_first($setting);
         $route = $setting[$key];
 
-        Notification::route($integration->type, $route)->notify(new $notification());
+        $test = new $notification();
+
+        if ($test instanceof AbstractNotificationJob)
+            $test->source = sprintf('integration "%s" (#%d)', $integration->name, $integration->id);
+
+        Notification::route($integration->type, $route)->notify($test);
 
         return redirect()->back()
             ->with('success', 'Successfully scheduled notification test');
