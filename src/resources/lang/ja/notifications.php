@@ -47,6 +47,10 @@ return [
     'new_slack' => '新たなslackの統合',
     'configured_integrations' => '外部サービスの連携設定',
     'settings' => '設定',
+    'save_settings' => 'Save',
+    'suppress_duplicate_notifications' => 'Suppress duplicate notifications',
+    'suppress_duplicate_notifications_help' => 'When enabled, identical copies of the same event will only be sent once per configured destination for this group.',
+    'successfully_updated_settings' => 'Settings updated!',
 
     'setup_label' => '通知の設定',
     'setup_description' => 'ユーザーが通知チャンネルとサブスクリプションを定義できるようにします。',
