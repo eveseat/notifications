@@ -23,8 +23,11 @@
 return [
     // Core
     'created_user' => '创建用户',
+    'deleted_user' => 'Deleted User',
+    'registered_token' => 'Registered Token',
     'disabled_token' => '无效令牌',
-    'enabled_token' => '已注册令牌',
+    'unlinked_token' => 'Unlinked Token',
+    'enabled_token' => 'Restored Token',
 
     //Squads
     'squad_application' => '小组申请',
