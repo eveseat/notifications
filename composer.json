@@ -21,7 +21,7 @@
     "laravel/slack-notification-channel": "^2.0",
     "eveseat/eveapi": "^5.0.23",
     "eveseat/services": "^5.0",
-    "eveseat/web": "^5.0",
+    "eveseat/web": "^5.0.36",
     "symfony/yaml": "^6.2",
     "yajra/laravel-datatables-oracle": "^10.0"
   },
