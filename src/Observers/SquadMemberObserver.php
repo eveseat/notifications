@@ -24,6 +24,7 @@ namespace Seat\Notifications\Observers;
 
 use Seat\Notifications\Models\NotificationGroup;
 use Seat\Notifications\Traits\NotificationDispatchTool;
+use Seat\Web\Models\Squads\Squad;
 use Seat\Web\Models\Squads\SquadMember;
 
 /**
@@ -67,6 +68,10 @@ class SquadMemberObserver
      */
     private function dispatch(SquadMember $member, string $type)
     {
+        // hidden auto squads stay hidden, so look them up even if the acting user can't see them
+        if (Squad::withoutGlobalScopes()->where('id', $member->squad_id)->value('type') == 'hidden-auto')
+            return;
+
         $group = NotificationGroup::with('alerts')
             ->whereHas('alerts', function ($query) use ($type) {
                 $query->where('alert', $type);
